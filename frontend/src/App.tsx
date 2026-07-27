@@ -8,7 +8,7 @@ import type { Screen } from './types'
 
 const TITLES: Record<Screen, { title: string; sub: string }> = {
   building: { title: '건물 선택', sub: 'DW-001 · SLAM 맵 로드' },
-  delivery: { title: '배송 목록', sub: 'DW-002 · 목적지 입력' },
+  delivery: { title: '배송 목록', sub: 'DW-002 · 배정된 배송' },
   route: { title: '경로 최적화', sub: 'DW-003 · A* + TSP' },
   monitoring: { title: '실시간 모니터링', sub: 'DW-005~017' },
 }

@@ -29,6 +29,26 @@ export const BUILDINGS: Building[] = [
 // 데모용: 특정 건물은 맵 로드 실패를 재현 (재시도 버튼 확인용)
 export const FLAKY_BUILDING_ID = 'b3'
 
+// 건물별로 이미 배정된 배송 목록 (관리자/시스템이 사전 배정 — 배송원은 확인 후 출발만 한다)
+export const ASSIGNMENTS: Record<string, { unit: string; quantity: number }[]> = {
+  b1: [
+    { unit: '101', quantity: 2 },
+    { unit: '302', quantity: 1 },
+    { unit: 'B101', quantity: 3 },
+    { unit: '202', quantity: 1 },
+  ],
+  b2: [
+    { unit: '1001', quantity: 1 },
+    { unit: '1204', quantity: 2 },
+    { unit: '1305', quantity: 1 },
+  ],
+  b3: [
+    { unit: 'A301', quantity: 1 },
+    { unit: 'A402', quantity: 2 },
+    { unit: 'A503', quantity: 1 },
+  ],
+}
+
 // 호수 → 맵상 위치 매핑 (목업). 없으면 해시로 랜덤 배치.
 export function unitToPoint(unit: string): { x: number; y: number } {
   let h = 0

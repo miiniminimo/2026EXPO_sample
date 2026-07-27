@@ -21,6 +21,7 @@ import type {
   Screen,
   Toast,
 } from '../types'
+import { ASSIGNMENTS, unitToPoint } from '../data/mockData'
 
 // ---------- 유틸 ----------
 let _id = 0
@@ -121,8 +122,21 @@ function reducer(s: State, a: Action): State {
     case 'goScreen':
       return { ...s, screen: a.screen }
 
-    case 'selectBuilding':
-      return { ...s, building: a.building, screen: 'delivery' }
+    case 'selectBuilding': {
+      // 배정된 배송을 자동 로드 (배송원은 확인 후 출발만 한다)
+      const assigned = (ASSIGNMENTS[a.building.id] ?? []).map((x) => {
+        const d: Destination = {
+          id: uid('d'),
+          unit: x.unit,
+          quantity: x.quantity,
+          point: unitToPoint(x.unit),
+          handover: a.building.entrance,
+          status: 'pending',
+        }
+        return d
+      })
+      return { ...s, building: a.building, destinations: assigned, screen: 'delivery' }
+    }
 
     case 'setDestinations':
       return { ...s, destinations: a.destinations }
