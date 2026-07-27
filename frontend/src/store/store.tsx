@@ -90,6 +90,8 @@ type Action =
   | { t: 'goScreen'; screen: Screen }
   | { t: 'selectBuilding'; building: Building }
   | { t: 'setDestinations'; destinations: Destination[] }
+  | { t: 'addDestination'; unit: string; quantity: number }
+  | { t: 'removeDestination'; id: string }
   | { t: 'optimize' } // 경로 최적화 (order 부여 + 지표 계산)
   | { t: 'reorder'; ids: string[] } // 수동 순서 변경
   | { t: 'depart' } // 출발
@@ -140,6 +142,21 @@ function reducer(s: State, a: Action): State {
 
     case 'setDestinations':
       return { ...s, destinations: a.destinations }
+
+    case 'addDestination': {
+      const d: Destination = {
+        id: uid('d'),
+        unit: a.unit,
+        quantity: a.quantity,
+        point: unitToPoint(a.unit),
+        handover: s.building?.entrance ?? { x: 50, y: 92 },
+        status: 'pending',
+      }
+      return { ...s, destinations: [...s.destinations, d] }
+    }
+
+    case 'removeDestination':
+      return { ...s, destinations: s.destinations.filter((d) => d.id !== a.id) }
 
     case 'optimize': {
       // 목업 TSP: 입구에서 최근접 이웃 순회
