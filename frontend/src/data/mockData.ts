@@ -1,0 +1,39 @@
+import type { Building } from '../types'
+
+// 맵 좌표계: 0~100 정규화 (SlamMap 캔버스에서 스케일 적용)
+// 등록된 건물 목록 (DW-001)
+export const BUILDINGS: Building[] = [
+  {
+    id: 'b1',
+    name: '엑스포 스마트타워',
+    dong: '101동',
+    entrance: { x: 50, y: 92 },
+    units: ['101', '102', '201', '202', '301', '302', 'B101', 'B102'],
+  },
+  {
+    id: 'b2',
+    name: '한빛 리버뷰',
+    dong: '203동',
+    entrance: { x: 50, y: 92 },
+    units: ['1001', '1002', '1103', '1204', '1305'],
+  },
+  {
+    id: 'b3',
+    name: '유성 사이언스빌',
+    dong: 'A동',
+    entrance: { x: 50, y: 92 },
+    units: ['A301', 'A302', 'A401', 'A402', 'A503'],
+  },
+]
+
+// 데모용: 특정 건물은 맵 로드 실패를 재현 (재시도 버튼 확인용)
+export const FLAKY_BUILDING_ID = 'b3'
+
+// 호수 → 맵상 위치 매핑 (목업). 없으면 해시로 랜덤 배치.
+export function unitToPoint(unit: string): { x: number; y: number } {
+  let h = 0
+  for (let i = 0; i < unit.length; i++) h = (h * 31 + unit.charCodeAt(i)) >>> 0
+  const x = 15 + (h % 70)
+  const y = 12 + ((h >> 8) % 55)
+  return { x, y }
+}
