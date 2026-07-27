@@ -22,7 +22,7 @@ import type {
   Toast,
 } from '../types'
 import { ASSIGNMENTS, unitToPoint } from '../data/mockData'
-import { planPath, planTour, pathLength } from '../nav'
+import { planPath, planRoute, pathLength } from '../nav'
 
 // ---------- 유틸 ----------
 let _id = 0
@@ -120,12 +120,14 @@ type Action =
   | { t: 'setLead'; min: number }
   | { t: 'reset' }
 
-const SPEED_KMH = 3.6 // 목업 이동 속도(표시용) = 1 m/s
-const STEP = 1.4 // tick당 이동 거리(맵 단위)
-// 맵 단위 → 미터 (데모: 거리·시간을 짧게 표시, 현재 경로 ≈ 18 m)
-const METERS_PER_UNIT = 0.13
-// 예상 소요 시간: 1 m/s 기준이라 미터값과 동일 (≈ 18초)
-const etaSecs = (meters: number) => Math.max(1, Math.round(meters))
+const TICK_SEC = 0.2 // 시뮬레이션 tick 주기(초) — AppProvider 루프(200ms)와 일치
+const METERS_PER_UNIT = 0.26 // 맵 단위 → 미터 (편도 경로 ≈ 19 m)
+// 로봇 실제 이동 속도(m/s). 이 값 하나로 애니메이션·예상 시간·표시 속도를 함께 맞춘다.
+const ROBOT_MPS = 0.63
+const SPEED_KMH = +(ROBOT_MPS * 3.6).toFixed(1) // 표시용 속도(km/h) ≈ 2.3
+const STEP = (ROBOT_MPS / METERS_PER_UNIT) * TICK_SEC // tick당 이동 거리(맵 단위) ≈ 0.48
+// 예상 소요 시간(초) = 거리(m) / 속도(m/s) ≈ 30초
+const etaSecs = (meters: number) => Math.max(1, Math.round(meters / ROBOT_MPS))
 
 function reducer(s: State, a: Action): State {
   switch (a.t) {
@@ -189,9 +191,10 @@ function reducer(s: State, a: Action): State {
         cur = next.point
         ordered.push({ ...next, order: ordered.length + 1, status: 'pending' })
       }
-      const routePath = planTour(start, ordered.map((d) => d.point))
-      const meters = Math.round(pathLength(routePath) * METERS_PER_UNIT)
-      const secs = etaSecs(meters)
+      const routePath = planRoute(start, ordered.map((d) => d.point))
+      const rawMeters = pathLength(routePath) * METERS_PER_UNIT
+      const meters = Math.round(rawMeters)
+      const secs = etaSecs(rawMeters)
       return { ...s, destinations: ordered, routePath, totalDist: meters, totalTime: secs, screen: 'route' }
     }
 
@@ -199,9 +202,10 @@ function reducer(s: State, a: Action): State {
       const map = new Map(s.destinations.map((d) => [d.id, d]))
       const ordered = a.ids.map((id, i) => ({ ...map.get(id)!, order: i + 1 })).filter(Boolean)
       const start = s.building?.entrance ?? { x: 50, y: 92 }
-      const routePath = planTour(start, ordered.map((d) => d.point))
-      const meters = Math.round(pathLength(routePath) * METERS_PER_UNIT)
-      const secs = etaSecs(meters)
+      const routePath = planRoute(start, ordered.map((d) => d.point))
+      const rawMeters = pathLength(routePath) * METERS_PER_UNIT
+      const meters = Math.round(rawMeters)
+      const secs = etaSecs(rawMeters)
       return { ...s, destinations: ordered, routePath, totalDist: meters, totalTime: secs }
     }
 
@@ -423,7 +427,7 @@ function tick(s: State): State {
 
   // 최종 목적지까지 남은 거리 (경유점 경로 길이)
   const remain = pathLength(path, pos)
-  const eta = Math.round((remain / STEP) * 0.2)
+  const eta = Math.round((remain / STEP) * TICK_SEC)
 
   // 핸드오버 도착 예고 (DW-008): 근접 시 1회 알림 (직전 알림과 동일하면 생략)
   let notifications = s.notifications

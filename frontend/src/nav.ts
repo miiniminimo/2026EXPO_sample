@@ -16,7 +16,7 @@ export interface Seg {
 //  - Cstep: 좌측 실습실 연결
 export const CORRIDORS: Seg[] = [
   { x1: 24, y1: 41, x2: 86, y2: 41 }, // H_main (우측 끝 86,41 = 우측 입구)
-  { x1: 34, y1: 41, x2: 34, y2: 73 }, // V_entry (하단 입구 34,73)
+  { x1: 24, y1: 41, x2: 24, y2: 73 }, // V_entry (중앙-좌측 방 왼쪽으로 하강, 하단 입구 24,73)
   { x1: 51.7, y1: 28.5, x2: 51.7, y2: 41 }, // V_rest
   { x1: 20, y1: 34, x2: 25, y2: 34 }, // Cstep_h
   { x1: 25, y1: 34, x2: 25, y2: 41 }, // Cstep_v
@@ -169,6 +169,18 @@ export function pathLength(pts: Point[], start?: Point): number {
     cur = p
   }
   return total
+}
+
+// 편도 주행 경로: 출발점 → 각 목적지 순서대로 (복귀 없음)
+// 실제 로봇 주행과 동일한 경로 → 지도 표시·거리·예상 시간 계산 기준
+export function planRoute(start: Point, dests: Point[]): Point[] {
+  const pts: Point[] = [start]
+  let cur = start
+  for (const d of dests) {
+    pts.push(...planPath(cur, d))
+    cur = d
+  }
+  return pts
 }
 
 // 전체 투어: 출발점 → 각 목적지 → 출발점, 복도 경유점 배열

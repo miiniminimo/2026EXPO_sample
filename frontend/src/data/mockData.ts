@@ -38,8 +38,8 @@ export const ASSIGNMENTS: Record<
   { unit: string; quantity: number; point?: { x: number; y: number } }[]
 > = {
   b1: [
-    // 이름은 301, 위치는 기존 B101 좌표 유지
-    { unit: '301', quantity: 3, point: { x: 36, y: 56 } },
+    // 이름은 301, 위치는 중앙-좌측 방을 지나 왼쪽 복도로 내려간 지점
+    { unit: '301', quantity: 3, point: { x: 24, y: 52 } },
   ],
   b2: [
     { unit: '1001', quantity: 1 },
