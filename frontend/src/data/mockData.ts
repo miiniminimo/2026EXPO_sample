@@ -2,8 +2,8 @@ import type { Building } from '../types'
 
 // 맵 좌표계: 0~100 정규화 (SlamMap 캔버스에서 스케일 적용)
 // 등록된 건물 목록 (DW-001)
-// 하단 입구 좌표 (floorplan.svg의 V_entry 끝)
-const ENTRANCE = { x: 34, y: 73 }
+// 우측 상단 입구 좌표 (floorplan.svg의 H_main 우측 끝 = 우측 입구)
+const ENTRANCE = { x: 86, y: 41 }
 
 export const BUILDINGS: Building[] = [
   {
@@ -33,12 +33,13 @@ export const BUILDINGS: Building[] = [
 export const FLAKY_BUILDING_ID = 'b3'
 
 // 건물별로 이미 배정된 배송 목록 (관리자/시스템이 사전 배정 — 배송원은 확인 후 출발만 한다)
-export const ASSIGNMENTS: Record<string, { unit: string; quantity: number }[]> = {
+export const ASSIGNMENTS: Record<
+  string,
+  { unit: string; quantity: number; point?: { x: number; y: number } }[]
+> = {
   b1: [
-    { unit: '101', quantity: 2 },
-    { unit: '302', quantity: 1 },
-    { unit: 'B101', quantity: 3 },
-    { unit: '202', quantity: 1 },
+    // 이름은 301, 위치는 기존 B101 좌표 유지
+    { unit: '301', quantity: 3, point: { x: 36, y: 56 } },
   ],
   b2: [
     { unit: '1001', quantity: 1 },

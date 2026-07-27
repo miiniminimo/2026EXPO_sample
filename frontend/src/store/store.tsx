@@ -120,8 +120,12 @@ type Action =
   | { t: 'setLead'; min: number }
   | { t: 'reset' }
 
-const SPEED_KMH = 3.6 // 목업 이동 속도(표시용)
+const SPEED_KMH = 3.6 // 목업 이동 속도(표시용) = 1 m/s
 const STEP = 1.4 // tick당 이동 거리(맵 단위)
+// 맵 단위 → 미터 (데모: 거리·시간을 짧게 표시, 현재 경로 ≈ 18 m)
+const METERS_PER_UNIT = 0.13
+// 예상 소요 시간: 1 m/s 기준이라 미터값과 동일 (≈ 18초)
+const etaSecs = (meters: number) => Math.max(1, Math.round(meters))
 
 function reducer(s: State, a: Action): State {
   switch (a.t) {
@@ -135,7 +139,7 @@ function reducer(s: State, a: Action): State {
           id: uid('d'),
           unit: x.unit,
           quantity: x.quantity,
-          point: unitToPoint(x.unit),
+          point: x.point ?? unitToPoint(x.unit),
           handover: a.building.entrance,
           status: 'pending',
         }
@@ -186,8 +190,8 @@ function reducer(s: State, a: Action): State {
         ordered.push({ ...next, order: ordered.length + 1, status: 'pending' })
       }
       const routePath = planTour(start, ordered.map((d) => d.point))
-      const meters = Math.round(pathLength(routePath) * 3.5)
-      const secs = Math.round((meters / (SPEED_KMH * 1000)) * 3600)
+      const meters = Math.round(pathLength(routePath) * METERS_PER_UNIT)
+      const secs = etaSecs(meters)
       return { ...s, destinations: ordered, routePath, totalDist: meters, totalTime: secs, screen: 'route' }
     }
 
@@ -196,8 +200,8 @@ function reducer(s: State, a: Action): State {
       const ordered = a.ids.map((id, i) => ({ ...map.get(id)!, order: i + 1 })).filter(Boolean)
       const start = s.building?.entrance ?? { x: 50, y: 92 }
       const routePath = planTour(start, ordered.map((d) => d.point))
-      const meters = Math.round(pathLength(routePath) * 3.5)
-      const secs = Math.round((meters / (SPEED_KMH * 1000)) * 3600)
+      const meters = Math.round(pathLength(routePath) * METERS_PER_UNIT)
+      const secs = etaSecs(meters)
       return { ...s, destinations: ordered, routePath, totalDist: meters, totalTime: secs }
     }
 
