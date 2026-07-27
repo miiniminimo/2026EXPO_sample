@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { useApp } from '../store/store'
 
 // 확인 모달
@@ -71,9 +71,13 @@ function ToastItem({
   children: ReactNode
   onDone: () => void
 }) {
+  // onDone은 매 렌더마다 새로 생성되므로 ref로 고정해 타이머가 재설정되지 않게 한다.
+  // (모니터링 화면은 200ms마다 리렌더되어 effect 의존성에 onDone을 두면 토스트가 사라지지 않음)
+  const doneRef = useRef(onDone)
+  doneRef.current = onDone
   useEffect(() => {
-    const t = setTimeout(onDone, 2600)
+    const t = setTimeout(() => doneRef.current(), 2600)
     return () => clearTimeout(t)
-  }, [onDone])
+  }, [])
   return <div className={`toast ${kind}`}>{children}</div>
 }
