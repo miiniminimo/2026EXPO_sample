@@ -50,6 +50,7 @@ export interface RobotState {
   connection: Connection
   currentTargetIndex: number // route 배열상 현재 목표 index
   eta: number // 현재 목적지 예상 도착 초
+  path: Point[] // 복도 기반 남은 경유점 (마지막이 현재 목표)
 }
 
 export type AlarmType = 'comm' | 'route' | 'battery'

@@ -22,6 +22,7 @@ import type {
   Toast,
 } from '../types'
 import { ASSIGNMENTS, unitToPoint } from '../data/mockData'
+import { planPath, planTour, pathLength } from '../nav'
 
 // ---------- 유틸 ----------
 let _id = 0
@@ -52,6 +53,7 @@ interface State {
   eta: number
   totalTime: number // 예상 총 소요(초)
   totalDist: number // 이동 거리(m)
+  routePath: Point[] // 복도 기반 전체 경로(지도 표시용)
   missionSummary: { count: number; time: number; dist: number } | null
 }
 
@@ -65,6 +67,7 @@ const initialRobot: RobotState = {
   connection: 'connected',
   currentTargetIndex: 0,
   eta: 0,
+  path: [],
 }
 
 const initialState: State = {
@@ -82,6 +85,7 @@ const initialState: State = {
   eta: 0,
   totalTime: 0,
   totalDist: 0,
+  routePath: [],
   missionSummary: null,
 }
 
@@ -159,58 +163,47 @@ function reducer(s: State, a: Action): State {
       return { ...s, destinations: s.destinations.filter((d) => d.id !== a.id) }
 
     case 'optimize': {
-      // 목업 TSP: 입구에서 최근접 이웃 순회
+      // 목업 TSP: 입구에서 최근접 이웃 순회 (복도 경로 길이 기준)
       const start = s.building?.entrance ?? { x: 50, y: 92 }
       const remaining = [...s.destinations]
       const ordered: Destination[] = []
       let cur = start
-      let total = 0
       while (remaining.length) {
-        remaining.sort((p, q) => dist(cur, p.point) - dist(cur, q.point))
+        remaining.sort(
+          (p, q) => pathLength(planPath(cur, p.point), cur) - pathLength(planPath(cur, q.point), cur),
+        )
         const next = remaining.shift()!
-        total += dist(cur, next.point)
         cur = next.point
         ordered.push({ ...next, order: ordered.length + 1, status: 'pending' })
       }
-      total += dist(cur, start) // 귀환 포함
-      const meters = Math.round(total * 3.5)
+      const routePath = planTour(start, ordered.map((d) => d.point))
+      const meters = Math.round(pathLength(routePath) * 3.5)
       const secs = Math.round((meters / (SPEED_KMH * 1000)) * 3600)
-      return {
-        ...s,
-        destinations: ordered,
-        totalDist: meters,
-        totalTime: secs,
-        screen: 'route',
-      }
+      return { ...s, destinations: ordered, routePath, totalDist: meters, totalTime: secs, screen: 'route' }
     }
 
     case 'reorder': {
       const map = new Map(s.destinations.map((d) => [d.id, d]))
-      const ordered = a.ids
-        .map((id, i) => ({ ...map.get(id)!, order: i + 1 }))
-        .filter(Boolean)
-      // 재계산 (순서대로 거리 합)
+      const ordered = a.ids.map((id, i) => ({ ...map.get(id)!, order: i + 1 })).filter(Boolean)
       const start = s.building?.entrance ?? { x: 50, y: 92 }
-      let cur = start
-      let total = 0
-      for (const d of ordered) {
-        total += dist(cur, d.point)
-        cur = d.point
-      }
-      total += dist(cur, start)
-      const meters = Math.round(total * 3.5)
+      const routePath = planTour(start, ordered.map((d) => d.point))
+      const meters = Math.round(pathLength(routePath) * 3.5)
       const secs = Math.round((meters / (SPEED_KMH * 1000)) * 3600)
-      return { ...s, destinations: ordered, totalDist: meters, totalTime: secs }
+      return { ...s, destinations: ordered, routePath, totalDist: meters, totalTime: secs }
     }
 
     case 'depart':
       return {
         ...s,
         screen: 'monitoring',
-        robot: { ...s.robot, run: 'moving', currentTargetIndex: 0, speed: SPEED_KMH },
-        destinations: s.destinations.map((d, i) =>
-          i === 0 ? { ...d, status: 'delivering' } : d,
-        ),
+        robot: {
+          ...s.robot,
+          run: 'moving',
+          currentTargetIndex: 0,
+          speed: SPEED_KMH,
+          path: planPath(s.robot.pos, s.destinations[0].point),
+        },
+        destinations: s.destinations.map((d, i) => (i === 0 ? { ...d, status: 'delivering' } : d)),
       }
 
     case 'tick':
@@ -231,10 +224,14 @@ function reducer(s: State, a: Action): State {
       }
       return {
         ...s,
-        destinations: dests.map((d, i) =>
-          i === nextIdx ? { ...d, status: 'delivering' } : d,
-        ),
-        robot: { ...s.robot, run: 'moving', currentTargetIndex: nextIdx, speed: SPEED_KMH },
+        destinations: dests.map((d, i) => (i === nextIdx ? { ...d, status: 'delivering' } : d)),
+        robot: {
+          ...s.robot,
+          run: 'moving',
+          currentTargetIndex: nextIdx,
+          speed: SPEED_KMH,
+          path: planPath(s.robot.pos, dests[nextIdx].point),
+        },
       }
     }
 
@@ -242,19 +239,20 @@ function reducer(s: State, a: Action): State {
       return {
         ...s,
         savedTargetIndex: s.savedTargetIndex ?? s.robot.currentTargetIndex,
-        robot: { ...s.robot, run: 'summon', speed: SPEED_KMH },
+        robot: { ...s.robot, run: 'summon', speed: SPEED_KMH, path: planPath(s.robot.pos, s.worker.pos) },
         worker: { ...s.worker, sharing: true },
       }
 
     case 'waitHere':
-      return { ...s, robot: { ...s.robot, run: 'waiting', speed: 0 } }
+      return { ...s, robot: { ...s.robot, run: 'waiting', speed: 0, path: [] } }
 
     case 'resume': {
       const idx = s.savedTargetIndex ?? s.robot.currentTargetIndex
+      const target = s.destinations[idx]?.point ?? s.building?.entrance ?? { x: 50, y: 92 }
       return {
         ...s,
         savedTargetIndex: null,
-        robot: { ...s.robot, run: 'moving', currentTargetIndex: idx, speed: SPEED_KMH },
+        robot: { ...s.robot, run: 'moving', currentTargetIndex: idx, speed: SPEED_KMH, path: planPath(s.robot.pos, target) },
       }
     }
 
@@ -262,12 +260,13 @@ function reducer(s: State, a: Action): State {
       return { ...s, robot: { ...s.robot, mode: a.mode } }
 
     case 'remote': {
-      if (a.cmd === 'stop') return { ...s, robot: { ...s.robot, run: 'waiting', speed: 0 } }
+      if (a.cmd === 'stop') return { ...s, robot: { ...s.robot, run: 'waiting', speed: 0, path: [] } }
       if (a.cmd === 'open') return { ...s, robot: { ...s.robot, run: 'arrived', speed: 0 } }
       // return
+      const entrance = s.building?.entrance ?? { x: 50, y: 92 }
       return {
         ...s,
-        robot: { ...s.robot, run: 'returning', speed: SPEED_KMH },
+        robot: { ...s.robot, run: 'returning', speed: SPEED_KMH, path: planPath(s.robot.pos, entrance) },
       }
     }
 
@@ -292,13 +291,11 @@ function reducer(s: State, a: Action): State {
 
     case 'obstacleResolve': {
       if (a.how === 'manual') {
-        return {
-          ...s,
-          robot: { ...s.robot, mode: 'manual', run: 'idle', speed: 0 },
-        }
+        return { ...s, robot: { ...s.robot, mode: 'manual', run: 'idle', speed: 0, path: [] } }
       }
-      // reroute / wait → 다시 이동
-      return { ...s, robot: { ...s.robot, run: 'moving', speed: SPEED_KMH } }
+      // reroute / wait → 현재 목적지로 복도 경로 재계산 후 재개
+      const target = s.destinations[s.robot.currentTargetIndex]?.point ?? s.building?.entrance ?? { x: 50, y: 92 }
+      return { ...s, robot: { ...s.robot, run: 'moving', speed: SPEED_KMH, path: planPath(s.robot.pos, target) } }
     }
 
     case 'reportIssue': {
@@ -354,72 +351,73 @@ function reducer(s: State, a: Action): State {
   }
 }
 
-// 로봇 이동 시뮬레이션 (한 tick = 200ms)
+// 도착 시 상태 전이 (경유점 소진 시)
+function onArrive(s: State, battery: number): State {
+  const r = s.robot
+  if (r.run === 'summon') {
+    return {
+      ...s,
+      robot: { ...r, run: 'idle', speed: 0, battery, path: [] },
+      toasts: [...s.toasts, { id: uid('t'), message: '로봇이 도착했습니다. 이동을 재개하세요.', kind: 'success' }],
+    }
+  }
+  if (r.run === 'returning') {
+    return {
+      ...s,
+      robot: { ...r, run: 'done', speed: 0, battery, path: [] },
+      missionSummary: {
+        count: s.destinations.filter((x) => x.status === 'done').length,
+        time: s.totalTime,
+        dist: s.totalDist,
+      },
+      toasts: [...s.toasts, { id: uid('t'), message: '배송 완료 — 미션이 종료되었습니다.', kind: 'success' }],
+    }
+  }
+  // 목적지 도착 → 적재함 열기 + 배송 확인 모달 (Monitoring에서 감지)
+  const cur = s.destinations[r.currentTargetIndex]
+  return {
+    ...s,
+    robot: { ...r, run: 'arrived', speed: 0, battery, eta: 0, path: [] },
+    notifications: cur ? [`로봇이 ${cur.unit}에 도착했습니다`, ...s.notifications].slice(0, 20) : s.notifications,
+  }
+}
+
+// 로봇 이동 시뮬레이션 (한 tick = 200ms) — 복도 경유점(path)을 따라 이동
 function tick(s: State): State {
   const r = s.robot
   if (r.connection === 'lost') return s
   const running = r.run === 'moving' || r.run === 'summon' || r.run === 'returning'
   if (!running) return { ...s, robot: { ...r, speed: r.run === 'waiting' ? 0 : r.speed } }
 
-  // 목표 좌표 결정
-  let target: Point
-  if (r.run === 'summon') target = s.worker.pos
-  else if (r.run === 'returning') target = s.building?.entrance ?? { x: 50, y: 92 }
-  else {
-    const d = s.destinations[r.currentTargetIndex]
-    target = d ? d.point : s.building?.entrance ?? { x: 50, y: 92 }
-  }
-
-  const d = dist(r.pos, target)
   const battery = Math.max(0, +(r.battery - 0.06).toFixed(2))
+  if (r.path.length === 0) return onArrive(s, battery)
 
+  const wp = r.path[0]
+  const d = dist(r.pos, wp)
+
+  let pos = r.pos
+  let path = r.path
   if (d <= STEP) {
-    // 도착 처리
-    if (r.run === 'summon') {
-      return {
-        ...s,
-        robot: { ...r, pos: target, run: 'idle', speed: 0, battery },
-        toasts: [
-          ...s.toasts,
-          { id: uid('t'), message: '로봇이 도착했습니다. 이동을 재개하세요.', kind: 'success' },
-        ],
-      }
-    }
-    if (r.run === 'returning') {
-      return {
-        ...s,
-        robot: { ...r, pos: target, run: 'done', speed: 0, battery },
-        missionSummary: {
-          count: s.destinations.filter((x) => x.status === 'done').length,
-          time: s.totalTime,
-          dist: s.totalDist,
-        },
-        toasts: [...s.toasts, { id: uid('t'), message: '배송 완료 — 미션이 종료되었습니다.', kind: 'success' }],
-      }
-    }
-    // 목적지 도착 → 적재함 열기 + 배송 확인 모달 (Monitoring에서 감지)
-    const cur = s.destinations[r.currentTargetIndex]
-    return {
-      ...s,
-      robot: { ...r, pos: target, run: 'arrived', speed: 0, battery, eta: 0 },
-      notifications: cur
-        ? [`로봇이 ${cur.unit}에 도착했습니다`, ...s.notifications].slice(0, 20)
-        : s.notifications,
-    }
+    // 경유점 도달 → 다음 경유점으로
+    pos = wp
+    path = r.path.slice(1)
+    if (path.length === 0) return onArrive({ ...s, robot: { ...r, pos, heading: angle(r.pos, wp) } }, battery)
+  } else {
+    const ux = (wp.x - r.pos.x) / d
+    const uy = (wp.y - r.pos.y) / d
+    pos = { x: r.pos.x + ux * STEP, y: r.pos.y + uy * STEP }
   }
 
-  // 이동
-  const ux = (target.x - r.pos.x) / d
-  const uy = (target.y - r.pos.y) / d
-  const pos = { x: r.pos.x + ux * STEP, y: r.pos.y + uy * STEP }
-  const eta = Math.round((d / STEP) * 0.2)
+  // 최종 목적지까지 남은 거리 (경유점 경로 길이)
+  const remain = pathLength(path, pos)
+  const eta = Math.round((remain / STEP) * 0.2)
 
-  // 핸드오버 도착 예고 (DW-008): 목적지까지 근접 시 1회 알림
+  // 핸드오버 도착 예고 (DW-008): 근접 시 1회 알림 (직전 알림과 동일하면 생략)
   let notifications = s.notifications
   const cur = s.destinations[r.currentTargetIndex]
-  if (r.run === 'moving' && cur && d < 12 && d >= 12 - STEP) {
+  if (r.run === 'moving' && cur && remain < 12) {
     const msg = `로봇이 ${cur.unit}에 약 ${s.handoverLeadMin}분 후 도착합니다`
-    notifications = [msg, ...s.notifications].slice(0, 20)
+    if (s.notifications[0] !== msg) notifications = [msg, ...s.notifications].slice(0, 20)
   }
 
   // 배터리 알람 (DW-014)
@@ -437,7 +435,7 @@ function tick(s: State): State {
 
   return {
     ...s,
-    robot: { ...r, pos, heading: angle(r.pos, target), speed: SPEED_KMH, battery, eta },
+    robot: { ...r, pos, heading: angle(r.pos, wp), speed: SPEED_KMH, battery, eta, path },
     eta,
     notifications,
     alarms,

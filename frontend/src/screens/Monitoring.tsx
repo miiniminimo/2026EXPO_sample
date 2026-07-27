@@ -27,6 +27,7 @@ export function Monitoring() {
   const [issueOpen, setIssueOpen] = useState(false)
   const [obstacleOpen, setObstacleOpen] = useState(false)
   const [deliveryFor, setDeliveryFor] = useState<string | null>(null)
+  const [driving, setDriving] = useState(false)
 
   // DW-016 목적지 도착 감지 → 배송 확인 요청
   useEffect(() => {
@@ -68,16 +69,25 @@ export function Monitoring() {
       <div className="content">
         {tab === 'map' && (
           <>
-            <div className="map-wrap">
+            <div className="map-wrap" style={{ position: 'relative' }}>
               <SlamMap
                 height={280}
                 robot={r}
                 worker={state.worker}
                 destinations={state.destinations}
                 route
+                routePath={state.routePath}
                 issues={state.issues}
                 entrance={state.building?.entrance}
+                onRobotClick={() => setDriving(true)}
               />
+              <button
+                className="btn sm"
+                style={{ position: 'absolute', right: 10, top: 10, zIndex: 500, width: 'auto' }}
+                onClick={() => setDriving(true)}
+              >
+                📹 주행 화면
+              </button>
             </div>
 
             {/* DW-009 협력 명령 */}
@@ -208,6 +218,9 @@ export function Monitoring() {
       {deliveryFor && (
         <DeliveryConfirm id={deliveryFor} onClose={() => setDeliveryFor(null)} />
       )}
+
+      {/* 주행 화면 (기기 탭 시) */}
+      {driving && <DrivingView onClose={() => setDriving(false)} />}
     </div>
   )
 
@@ -238,6 +251,59 @@ export function Monitoring() {
       }
     }
   }
+}
+
+// 주행 화면 — 로봇 전방 카메라(주행 영상) 뷰
+// 영상 파일: public/driving.mp4 (없으면 플레이스홀더 표시)
+function DrivingView({ onClose }: { onClose: () => void }) {
+  const { state } = useApp()
+  const r = state.robot
+  const [failed, setFailed] = useState(false)
+  const dest = state.destinations[r.currentTargetIndex]
+
+  return (
+    <div className="drive-overlay" onClick={onClose}>
+      <div className="drive-frame" onClick={(e) => e.stopPropagation()}>
+        {!failed ? (
+          <video
+            className="drive-video"
+            src="/driving.mp4"
+            autoPlay
+            muted
+            loop
+            playsInline
+            onError={() => setFailed(true)}
+          />
+        ) : (
+          <div className="drive-placeholder">
+            <div style={{ fontSize: 34 }}>📹</div>
+            <div>주행 영상을 준비 중입니다</div>
+            <div style={{ fontSize: 12, color: 'var(--muted)' }}>
+              <code>frontend/public/driving.mp4</code> 에 영상을 넣으면 표시됩니다
+            </div>
+          </div>
+        )}
+
+        {/* HUD 오버레이 */}
+        <div className="drive-hud">
+          <div className="drive-top">
+            <span className="live">● LIVE</span>
+            <span>로봇 전방 카메라</span>
+            <button className="drive-close" onClick={onClose}>✕</button>
+          </div>
+          <div className="drive-cross" />
+          <div className="drive-bottom">
+            <span>🔋 {Math.round(r.battery)}%</span>
+            <span>{r.speed.toFixed(1)} km/h</span>
+            <span>→ {dest && r.run !== 'done' ? dest.unit : '—'}</span>
+            <span className={`badge ${r.mode === 'manual' ? 'orange' : 'green'}`}>
+              {r.mode === 'manual' ? '수동' : '반자율'}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
 }
 
 // DW-017 미션 완료 요약

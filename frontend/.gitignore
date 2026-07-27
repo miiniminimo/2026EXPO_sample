@@ -4,3 +4,7 @@ dist/
 vite.config.js
 vite.config.d.ts
 .DS_Store
+
+# large media (place locally)
+public/*.mp4
+public/*.webm

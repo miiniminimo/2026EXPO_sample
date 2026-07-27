@@ -28,15 +28,29 @@ React 18 · TypeScript · Vite · Leaflet + react-leaflet(SLAM 맵) · Context/u
 지도는 Leaflet `CRS.Simple` + 건물 도면 이미지 오버레이(`public/floorplan.svg`)로 구현했습니다.
 로봇·목적지·배송원·이슈는 `divIcon` 마커, 경로는 `Polyline`로 표시하며 팬/줌·탭 좌표 지정을 지원합니다.
 
+### 복도 기반 경로 (nav.ts)
+로봇은 벽을 통과하지 않고 **복도(통로) 위로만 이동**합니다. `src/nav.ts`에 복도 중심선
+세그먼트(`CORRIDORS`)를 정의하고, 교차점으로 그래프를 만들어 Dijkstra로 경로를 찾습니다.
+경로 최적화·이동·귀환·소환 모두 이 복도 경로를 따릅니다.
+> 도면을 바꾸면 `public/floorplan.svg`와 `nav.ts`의 `CORRIDORS`를 함께 맞춰주면 됩니다.
+
+### 주행 화면 (driving view)
+지도에서 로봇(기기)을 탭하거나 "📹 주행 화면" 버튼을 누르면 로봇 전방 카메라 영상이
+LIVE HUD(배터리/속도/목적지/모드)와 함께 재생됩니다.
+- 영상 파일: **`public/driving.mp4`** (git에는 포함하지 않음 — 로컬에 두면 자동 연결)
+- 파일이 없으면 플레이스홀더가 표시됩니다.
+
 ## 구조
 ```
 src/
 ├── types.ts            공통 타입
+├── nav.ts              복도 그래프 + Dijkstra 경로 탐색
 ├── data/mockData.ts    건물·배정 배송·좌표 목업
-├── store/store.tsx     상태 관리 + 로봇 이동 시뮬레이터
+├── store/store.tsx     상태 관리 + 로봇 이동 시뮬레이터(복도 경로 추종)
 ├── components/
 │   ├── SlamMap.tsx     Leaflet 지도(도면 오버레이·마커·경로·탭 지정)
 │   └── common.tsx      공통 UI(모달/토스트)
-└── screens/            건물선택 / 배송목록 / 경로결과 / 모니터링
+└── screens/            건물선택 / 배송목록 / 경로결과 / 모니터링(+주행화면)
 public/floorplan.svg    SLAM 도면(블루프린트 스타일)
+public/driving.mp4      주행 영상 (로컬 배치, git 제외)
 ```

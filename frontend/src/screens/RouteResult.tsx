@@ -62,6 +62,7 @@ export function RouteResult() {
           height={280}
           destinations={ordered}
           route
+          routePath={state.routePath}
           entrance={state.building?.entrance}
           robot={state.robot}
         />

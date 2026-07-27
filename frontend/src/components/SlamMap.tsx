@@ -10,10 +10,12 @@ interface Props {
   worker?: { pos: Point; sharing: boolean; signal: boolean } | null
   destinations?: Destination[]
   route?: boolean
+  routePath?: Point[] // 복도 기반 전체 경로
   issues?: Issue[]
   entrance?: Point
   onTapMap?: (p: Point) => void
   tapMarker?: Point | null
+  onRobotClick?: () => void // 로봇(기기) 탭 → 주행 화면
 }
 
 // 좌표계: 데이터는 {x,y} (y는 위→아래). Leaflet CRS.Simple은 lat이 아래→위로 증가.
@@ -99,16 +101,22 @@ export function SlamMap({
   worker,
   destinations = [],
   route,
+  routePath,
   issues = [],
   entrance,
   onTapMap,
   tapMarker,
+  onRobotClick,
 }: Props) {
   const ordered = [...destinations].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-  const routeLine: LatLngExpression[] =
-    route && ordered.length
-      ? [toLL(entrance ?? robot?.pos ?? { x: 50, y: 92 }), ...ordered.map((d) => toLL(d.point))]
-      : []
+  // 복도 경로가 있으면 그것을, 없으면 목적지 직선 연결을 표시
+  const routeLine: LatLngExpression[] = !route
+    ? []
+    : routePath && routePath.length
+      ? routePath.map(toLL)
+      : ordered.length
+        ? [toLL(entrance ?? robot?.pos ?? { x: 50, y: 92 }), ...ordered.map((d) => toLL(d.point))]
+        : []
 
   return (
       <MapContainer
@@ -145,7 +153,14 @@ export function SlamMap({
           <Marker position={toLL(worker.pos)} icon={workerIcon(worker.signal)} />
         )}
 
-        {robot && <Marker position={toLL(robot.pos)} icon={robotIcon(robot)} zIndexOffset={1000} />}
+        {robot && (
+          <Marker
+            position={toLL(robot.pos)}
+            icon={robotIcon(robot)}
+            zIndexOffset={1000}
+            eventHandlers={onRobotClick ? { click: onRobotClick } : undefined}
+          />
+        )}
 
         {tapMarker && <Marker position={toLL(tapMarker)} icon={tapIcon()} />}
 
