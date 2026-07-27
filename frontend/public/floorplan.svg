@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1000" height="1000">
+  <defs>
+    <pattern id="grid" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="M5 0H0V5" fill="none" stroke="#16324f" stroke-width="0.15"/>
+    </pattern>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0c1a2b"/>
+      <stop offset="1" stop-color="#0a1522"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 배경 + 그리드 -->
+  <rect x="0" y="0" width="100" height="100" fill="url(#bg)"/>
+  <rect x="0" y="0" width="100" height="100" fill="url(#grid)"/>
+
+  <!-- 외벽 -->
+  <rect x="8" y="6" width="84" height="82" fill="none" stroke="#4f7db3" stroke-width="1"/>
+  <rect x="9.2" y="7.2" width="81.6" height="79.6" fill="none" stroke="#2c4d72" stroke-width="0.35"/>
+
+  <!-- 방(세대) 구획: 상단 열 -->
+  <g fill="#0f2438" fill-opacity="0.55" stroke="#3f6591" stroke-width="0.45">
+    <rect x="9.2" y="7.2" width="18" height="20"/>
+    <rect x="27.2" y="7.2" width="18" height="20"/>
+    <rect x="55" y="7.2" width="17" height="20"/>
+    <rect x="72" y="7.2" width="18.8" height="20"/>
+  </g>
+  <!-- 하단 열 -->
+  <g fill="#0f2438" fill-opacity="0.55" stroke="#3f6591" stroke-width="0.45">
+    <rect x="9.2" y="47" width="18" height="20"/>
+    <rect x="27.2" y="47" width="18" height="20"/>
+    <rect x="9.2" y="67" width="18" height="19.8"/>
+    <rect x="27.2" y="67" width="18" height="19.8"/>
+    <rect x="63" y="47" width="16" height="18"/>
+    <rect x="79" y="47" width="11.8" height="18"/>
+    <rect x="63" y="65" width="27.8" height="21.8"/>
+  </g>
+
+  <!-- 중앙 복도 -->
+  <g stroke="#5a86bb" stroke-width="0.5" fill="none">
+    <path d="M9.2 40 H90.8"/>
+    <path d="M46 7.2 V86.8"/>
+    <path d="M60 27 V47"/>
+  </g>
+  <!-- 복도 바닥 하이라이트 -->
+  <path d="M9.2 40 H90.8" stroke="#1c74d4" stroke-width="1.6" stroke-opacity="0.18" fill="none"/>
+  <path d="M46 7.2 V86.8" stroke="#1c74d4" stroke-width="1.6" stroke-opacity="0.18" fill="none"/>
+
+  <!-- 문 개구부 (벽 끊김 표시) -->
+  <g stroke="#0a1522" stroke-width="1.1">
+    <path d="M18 27.2 h4"/>
+    <path d="M36 27.2 h4"/>
+    <path d="M18 47 h4"/>
+    <path d="M36 47 h4"/>
+    <path d="M63 40 h4"/>
+    <path d="M55 20 v4"/>
+  </g>
+
+  <!-- 엘리베이터 / 계단 (하단 중앙, 입구 근처) -->
+  <g stroke="#6f9cd0" stroke-width="0.45" fill="#12294020">
+    <rect x="40" y="72" width="7" height="9"/>
+    <path d="M40 72 l7 9 M47 72 l-7 9" stroke-width="0.35"/>
+    <rect x="49" y="72" width="7" height="9"/>
+    <path d="M49.8 73 h5.4 M49.8 75 h5.4 M49.8 77 h5.4 M49.8 79 h5.4" stroke-width="0.3"/>
+  </g>
+  <text x="43.5" y="70.5" font-family="sans-serif" font-size="2.1" fill="#7fa8d6" text-anchor="middle">EV</text>
+  <text x="52.5" y="70.5" font-family="sans-serif" font-size="2.1" fill="#7fa8d6" text-anchor="middle">STAIR</text>
+
+  <!-- 입구 (하단) -->
+  <path d="M43 87 h14" stroke="#0a1522" stroke-width="1.4"/>
+  <path d="M46 88.5 l4 3 l4 -3" fill="none" stroke="#8fd0ff" stroke-width="0.6"/>
+  <text x="50" y="95" font-family="sans-serif" font-size="2.6" fill="#8fb6e0" text-anchor="middle" letter-spacing="0.4">ENTRANCE</text>
+
+  <!-- 방위 표시 -->
+  <g transform="translate(86,13)">
+    <circle r="3.4" fill="none" stroke="#3f6591" stroke-width="0.35"/>
+    <path d="M0 -3 L1.1 0 L0 -0.8 L-1.1 0 Z" fill="#8fd0ff"/>
+    <text x="0" y="-4.2" font-family="sans-serif" font-size="2" fill="#7fa8d6" text-anchor="middle">N</text>
+  </g>
+
+  <!-- 도면 캡션 -->
+  <text x="11" y="93.5" font-family="sans-serif" font-size="2.2" fill="#41628a">SLAM FLOOR PLAN · v01</text>
+</svg>

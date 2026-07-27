@@ -115,7 +115,7 @@ label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 6px
 /* 모달 */
 .overlay {
   position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: flex-end;
-  justify-content: center; z-index: 100; animation: fade .2s;
+  justify-content: center; z-index: 1000; animation: fade .2s;
 }
 @keyframes fade { from { opacity: 0; } }
 .modal {
@@ -131,7 +131,7 @@ label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 6px
 /* 토스트 */
 .toasts {
   position: fixed; bottom: 90px; left: 0; right: 0; display: flex; flex-direction: column;
-  align-items: center; gap: 8px; z-index: 200; pointer-events: none;
+  align-items: center; gap: 8px; z-index: 1100; pointer-events: none;
 }
 .toast {
   background: #222c3a; border: 1px solid var(--border); color: var(--text);

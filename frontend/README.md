@@ -23,14 +23,20 @@ npm run dev        # http://localhost:5188
 | 배송 완료 (DW-016~017) | 배송 확인/문제신고, 귀환, 미션 완료 요약 |
 
 ## 기술 스택
-React 18 · TypeScript · Vite · Canvas(SLAM 맵 목업) · Context/useReducer
+React 18 · TypeScript · Vite · Leaflet + react-leaflet(SLAM 맵) · Context/useReducer
+
+지도는 Leaflet `CRS.Simple` + 건물 도면 이미지 오버레이(`public/floorplan.svg`)로 구현했습니다.
+로봇·목적지·배송원·이슈는 `divIcon` 마커, 경로는 `Polyline`로 표시하며 팬/줌·탭 좌표 지정을 지원합니다.
 
 ## 구조
 ```
 src/
 ├── types.ts            공통 타입
-├── data/mockData.ts    건물·좌표 목업
+├── data/mockData.ts    건물·배정 배송·좌표 목업
 ├── store/store.tsx     상태 관리 + 로봇 이동 시뮬레이터
-├── components/         SlamMap(캔버스), 공통 UI(모달/토스트)
+├── components/
+│   ├── SlamMap.tsx     Leaflet 지도(도면 오버레이·마커·경로·탭 지정)
+│   └── common.tsx      공통 UI(모달/토스트)
 └── screens/            건물선택 / 배송목록 / 경로결과 / 모니터링
+public/floorplan.svg    SLAM 도면(블루프린트 스타일)
 ```
