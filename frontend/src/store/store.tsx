@@ -141,7 +141,16 @@ function reducer(s: State, a: Action): State {
         }
         return d
       })
-      return { ...s, building: a.building, destinations: assigned, screen: 'delivery' }
+      const entrance = a.building.entrance
+      return {
+        ...s,
+        building: a.building,
+        destinations: assigned,
+        screen: 'delivery',
+        // 로봇/배송원을 입구에 배치
+        robot: { ...s.robot, pos: { ...entrance }, heading: -90, run: 'idle', path: [] },
+        worker: { ...s.worker, pos: { x: entrance.x - 3, y: entrance.y - 2 } },
+      }
     }
 
     case 'setDestinations':

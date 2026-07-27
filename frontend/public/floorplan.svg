@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1000" height="1000">
   <defs>
     <pattern id="grid" width="5" height="5" patternUnits="userSpaceOnUse">
-      <path d="M5 0H0V5" fill="none" stroke="#16324f" stroke-width="0.15"/>
+      <path d="M5 0H0V5" fill="none" stroke="#16324f" stroke-width="0.12"/>
     </pattern>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#0c1a2b"/>
@@ -12,78 +12,81 @@
   <rect x="0" y="0" width="100" height="100" fill="url(#bg)"/>
   <rect x="0" y="0" width="100" height="100" fill="url(#grid)"/>
 
-  <!-- 외벽 -->
-  <rect x="8" y="6" width="84" height="82" fill="none" stroke="#4f7db3" stroke-width="1"/>
-
-  <!-- 복도(통로) 스트립: 세로 x=24,50,76 / 가로 y=26,50,74 -->
-  <g fill="#123a63" fill-opacity="0.32">
-    <rect x="20.5" y="6" width="7" height="82"/>
-    <rect x="46.5" y="6" width="7" height="82"/>
-    <rect x="72.5" y="6" width="7" height="82"/>
-    <rect x="8" y="22.5" width="84" height="7"/>
-    <rect x="8" y="46.5" width="84" height="7"/>
-    <rect x="8" y="70.5" width="84" height="7"/>
+  <!-- ===== 복도(통로) 스트립 ===== -->
+  <g fill="#123a63" fill-opacity="0.30">
+    <rect x="24" y="39" width="62" height="4"/>       <!-- H_main -->
+    <rect x="32" y="41" width="4" height="32"/>        <!-- V_entry (하단 입구로) -->
+    <rect x="49.5" y="28.5" width="4.4" height="13"/>  <!-- V_rest (화장실 통로) -->
+    <rect x="20" y="32.5" width="5" height="3"/>       <!-- Cstep_h -->
+    <rect x="23" y="34" width="4" height="7.5"/>       <!-- Cstep_v -->
   </g>
-  <!-- 복도 중심선 -->
-  <g stroke="#3f78b5" stroke-width="0.3" stroke-dasharray="1.5 1.5" opacity="0.7">
-    <path d="M24 6 V88"/><path d="M50 6 V88"/><path d="M76 6 V88"/>
-    <path d="M8 26 H92"/><path d="M8 50 H92"/><path d="M8 74 H92"/>
+  <g stroke="#3f78b5" stroke-width="0.28" stroke-dasharray="1.4 1.4" opacity="0.7">
+    <path d="M24 41 H86"/>
+    <path d="M34 41 V73"/>
+    <path d="M51.7 28.5 V41"/>
+    <path d="M20 34 H25 V41"/>
   </g>
 
-  <!-- 방(세대) 블록: 복도 사이 16칸 -->
-  <g fill="#0f2438" fill-opacity="0.6" stroke="#3f6591" stroke-width="0.4">
-    <!-- 1행 (y 7.2 ~ 22.5) -->
-    <rect x="9.2" y="7.2" width="10.3" height="15.3"/>
-    <rect x="27.5" y="7.2" width="18.5" height="15.3"/>
-    <rect x="53.5" y="7.2" width="18.5" height="15.3"/>
-    <rect x="80.5" y="7.2" width="10.3" height="15.3"/>
-    <!-- 2행 (y 29.5 ~ 46.5) -->
-    <rect x="9.2" y="29.5" width="10.3" height="17"/>
-    <rect x="27.5" y="29.5" width="18.5" height="17"/>
-    <rect x="53.5" y="29.5" width="18.5" height="17"/>
-    <rect x="80.5" y="29.5" width="10.3" height="17"/>
-    <!-- 3행 (y 53.5 ~ 70.5) -->
-    <rect x="9.2" y="53.5" width="10.3" height="17"/>
-    <rect x="27.5" y="53.5" width="18.5" height="17"/>
-    <rect x="53.5" y="53.5" width="18.5" height="17"/>
-    <rect x="80.5" y="53.5" width="10.3" height="17"/>
-    <!-- 4행 (y 77.5 ~ 86.8) -->
-    <rect x="9.2" y="77.5" width="10.3" height="9.3"/>
-    <rect x="27.5" y="77.5" width="18.5" height="9.3"/>
-    <rect x="53.5" y="77.5" width="18.5" height="9.3"/>
-    <rect x="80.5" y="77.5" width="10.3" height="9.3"/>
+  <!-- ===== 방/실 ===== -->
+  <!-- 좌측 대형 실습실 -->
+  <g fill="#0f2438" fill-opacity="0.62" stroke="#3f6591" stroke-width="0.4">
+    <rect x="6" y="33" width="14" height="44"/>
+  </g>
+  <text x="13" y="55.5" font-family="sans-serif" font-size="2.4" fill="#8fb6e0" text-anchor="middle">대형 실습실</text>
+
+  <!-- 화장실 2개 -->
+  <g fill="#16283b" fill-opacity="0.7" stroke="#3f6591" stroke-width="0.4">
+    <rect x="43" y="24" width="6.5" height="5"/>
+    <rect x="54" y="24" width="6.5" height="5"/>
+  </g>
+  <text x="46.2" y="27.1" font-family="sans-serif" font-size="2" fill="#8fb6e0" text-anchor="middle">화장실</text>
+  <text x="57.2" y="27.1" font-family="sans-serif" font-size="2" fill="#8fb6e0" text-anchor="middle">화장실</text>
+
+  <!-- 상단 우측 방 A, B -->
+  <g fill="#0f2438" fill-opacity="0.62" stroke="#3f6591" stroke-width="0.4">
+    <rect x="54" y="34.5" width="10.5" height="4.5"/>
+    <rect x="65" y="34.5" width="20" height="4.5"/>
   </g>
 
-  <!-- 문 개구부 (방→복도) -->
-  <g stroke="#0a1522" stroke-width="1">
-    <path d="M36 22.5 h4"/><path d="M62 22.5 h4"/>
-    <path d="M36 46.5 h4"/><path d="M62 46.5 h4"/>
-    <path d="M36 70.5 h4"/><path d="M62 70.5 h4"/>
-    <path d="M19.5 14 v4"/><path d="M80.5 14 v4"/>
-    <path d="M19.5 38 v4"/><path d="M80.5 38 v4"/>
+  <!-- 중앙 방 M1~M4 -->
+  <g fill="#0f2438" fill-opacity="0.62" stroke="#3f6591" stroke-width="0.4">
+    <rect x="35" y="43.5" width="14" height="4.5"/>
+    <rect x="50" y="43.5" width="14.5" height="4.5"/>
+    <rect x="65" y="43.5" width="13" height="4.5"/>
+    <rect x="78.5" y="43.5" width="6.5" height="4.5"/>
   </g>
 
-  <!-- 엘리베이터 / 계단 (중앙, 입구 근처) -->
-  <g stroke="#6f9cd0" stroke-width="0.4" fill="#12294033">
-    <rect x="55" y="78.5" width="7" height="8"/>
-    <path d="M55 78.5 l7 8 M62 78.5 l-7 8" stroke-width="0.3"/>
-    <rect x="63.5" y="78.5" width="7" height="8"/>
-    <path d="M64.3 79.5 h5.4 M64.3 81.5 h5.4 M64.3 83.5 h5.4 M64.3 85.5 h5.4" stroke-width="0.3"/>
+  <!-- 중앙-좌측 방 -->
+  <g fill="#0f2438" fill-opacity="0.62" stroke="#3f6591" stroke-width="0.4">
+    <rect x="26" y="47" width="8" height="11"/>
   </g>
-  <text x="58.5" y="77.3" font-family="sans-serif" font-size="2" fill="#7fa8d6" text-anchor="middle">EV</text>
-  <text x="67" y="77.3" font-family="sans-serif" font-size="2" fill="#7fa8d6" text-anchor="middle">STAIR</text>
 
-  <!-- 입구 (하단 중앙, x=50 복도) -->
-  <path d="M45 88 h10" stroke="#0a1522" stroke-width="1.4"/>
-  <path d="M46.5 90 l3.5 2.6 l3.5 -2.6" fill="none" stroke="#8fd0ff" stroke-width="0.6"/>
-  <text x="50" y="97" font-family="sans-serif" font-size="2.6" fill="#8fb6e0" text-anchor="middle" letter-spacing="0.4">ENTRANCE</text>
+  <!-- 문 개구부 (방 ↔ 복도) -->
+  <g stroke="#0a1522" stroke-width="0.9">
+    <path d="M45 29 h2.5"/><path d="M56 29 h2.5"/>       <!-- 화장실 → V_rest -->
+    <path d="M58 39 h2.5"/><path d="M74 39 h2.5"/>       <!-- 상단 방 → H_main -->
+    <path d="M40 43.5 h2.5"/><path d="M55 43.5 h2.5"/>   <!-- 중앙 방 → H_main -->
+    <path d="M70 43.5 h2.5"/>
+    <path d="M34 50 v2.5"/>                              <!-- 중앙-좌측 방 → V_entry -->
+    <path d="M20 37 v2.5"/>                              <!-- 좌측 실습실 → Cstep -->
+  </g>
+
+  <!-- 입구 (하단) -->
+  <path d="M34 73 v1.5" stroke="#0a1522" stroke-width="1.2"/>
+  <path d="M31.5 74.5 l2.5 2 l2.5 -2" fill="none" stroke="#8fd0ff" stroke-width="0.6"/>
+  <text x="34" y="80" font-family="sans-serif" font-size="2.4" fill="#8fb6e0" text-anchor="middle" letter-spacing="0.3">입구</text>
+
+  <!-- 입구 (우측) -->
+  <path d="M86 41 h1.6" stroke="#0a1522" stroke-width="1.2"/>
+  <path d="M87.5 38.5 l2 2.5 l-2 2.5" fill="none" stroke="#8fd0ff" stroke-width="0.6"/>
+  <text x="90.5" y="42" font-family="sans-serif" font-size="2.4" fill="#8fb6e0" text-anchor="middle" letter-spacing="0.3">입구</text>
 
   <!-- 방위 -->
-  <g transform="translate(87,12)">
-    <circle r="3.2" fill="none" stroke="#3f6591" stroke-width="0.35"/>
-    <path d="M0 -2.8 L1 0 L0 -0.7 L-1 0 Z" fill="#8fd0ff"/>
-    <text x="0" y="-3.9" font-family="sans-serif" font-size="1.9" fill="#7fa8d6" text-anchor="middle">N</text>
+  <g transform="translate(90,25)">
+    <circle r="3" fill="none" stroke="#3f6591" stroke-width="0.35"/>
+    <path d="M0 -2.6 L1 0 L0 -0.7 L-1 0 Z" fill="#8fd0ff"/>
+    <text x="0" y="-3.6" font-family="sans-serif" font-size="1.8" fill="#7fa8d6" text-anchor="middle">N</text>
   </g>
 
-  <text x="10" y="4.6" font-family="sans-serif" font-size="2.1" fill="#41628a">SLAM FLOOR PLAN · v01</text>
+  <text x="7" y="20" font-family="sans-serif" font-size="2.3" fill="#41628a">랩실 · SLAM FLOOR PLAN</text>
 </svg>

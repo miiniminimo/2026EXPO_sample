@@ -2,26 +2,29 @@ import type { Building } from '../types'
 
 // 맵 좌표계: 0~100 정규화 (SlamMap 캔버스에서 스케일 적용)
 // 등록된 건물 목록 (DW-001)
+// 하단 입구 좌표 (floorplan.svg의 V_entry 끝)
+const ENTRANCE = { x: 34, y: 73 }
+
 export const BUILDINGS: Building[] = [
   {
     id: 'b1',
-    name: '엑스포 스마트타워',
-    dong: '101동',
-    entrance: { x: 50, y: 92 },
+    name: '랩실',
+    dong: '5층',
+    entrance: ENTRANCE,
     units: ['101', '102', '201', '202', '301', '302', 'B101', 'B102'],
   },
   {
     id: 'b2',
-    name: '한빛 리버뷰',
-    dong: '203동',
-    entrance: { x: 50, y: 92 },
+    name: '랩실 별관',
+    dong: '3층',
+    entrance: ENTRANCE,
     units: ['1001', '1002', '1103', '1204', '1305'],
   },
   {
     id: 'b3',
-    name: '유성 사이언스빌',
+    name: '랩실 신관',
     dong: 'A동',
-    entrance: { x: 50, y: 92 },
+    entrance: ENTRANCE,
     units: ['A301', 'A302', 'A401', 'A402', 'A503'],
   },
 ]
@@ -49,11 +52,11 @@ export const ASSIGNMENTS: Record<string, { unit: string; quantity: number }[]> =
   ],
 }
 
-// 호수 → 맵상 위치 매핑 (목업). 없으면 해시로 랜덤 배치.
+// 호수 → 맵상 위치 매핑 (목업). 도면의 방이 배치된 영역 안에 해시로 배치.
 export function unitToPoint(unit: string): { x: number; y: number } {
   let h = 0
   for (let i = 0; i < unit.length; i++) h = (h * 31 + unit.charCodeAt(i)) >>> 0
-  const x = 15 + (h % 70)
-  const y = 12 + ((h >> 8) % 55)
+  const x = 28 + (h % 56) // 28~84
+  const y = 34 + ((h >> 8) % 24) // 34~58 (방 영역)
   return { x, y }
 }
